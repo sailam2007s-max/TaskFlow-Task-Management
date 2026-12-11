@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow | Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">✦ TaskFlow</div>
+
+    <div class="nav-right">
+        <span>Hi, {{ session['username'] }} 👋</span>
+        <a href="{{ url_for('logout') }}" class="logout">Logout</a>
+    </div>
+</header>
+
+<main class="dashboard">
+
+    <section class="welcome">
+        <div>
+            <h1>Your Dashboard</h1>
+            <p>Stay focused. Get things done.</p>
+        </div>
+        <span class="date">MY TASKS</span>
+    </section>
+
+    <section class="stats">
+        <div class="stat-card">
+            <span>Total Tasks</span>
+            <h2>{{ total }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <span>Completed</span>
+            <h2>{{ completed }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <span>Pending</span>
+            <h2>{{ pending }}</h2>
+        </div>
+    </section>
+
+    <section class="progress-card">
+        <div class="progress-heading">
+            <h3>Overall Progress</h3>
+            <strong>{{ ((completed / total * 100)|round|int) if total else 0 }}%</strong>
+        </div>
+
+        <div class="progress-track">
+            <div class="progress-fill"
+                 data-progress="{{ (completed / total * 100) if total else 0 }}">
+            </div>
+        </div>
+    </section>
+
+    <section class="add-section">
+        <h2>＋ Add New Task</h2>
+
+        <form action="{{ url_for('add_task') }}" method="POST" class="task-form">
+
+            <input type="text" name="title"
+                   placeholder="What needs to be done?" required>
+
+            <input type="text" name="description"
+                   placeholder="Description (optional)">
+
+            <select name="priority">
+                <option value="Low">Low Priority</option>
+                <option value="Medium" selected>Medium Priority</option>
+                <option value="High">High Priority</option>
+            </select>
+
+            <button type="submit">Add Task</button>
+        </form>
+    </section>
+
+    <section class="tasks-section">
+        <h2>Your Tasks</h2>
+
+        {% if tasks %}
+
+            {% for task in tasks %}
+
+                <div class="task-card">
+
+                    <div class="task-info">
+                        <h3>{{ task['title'] }}</h3>
+
+                        <p>{{ task['description'] or 'No description' }}</p>
+
+                        <div class="task-tags">
+                            <span class="priority {{ task['priority']|lower }}">
+                                {{ task['priority'] }} Priority
+                            </span>
+
+                            <span class="status">
+                                {{ task['status'] }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="task-actions">
+
+                        {% if task['status'] != 'Completed' %}
+                            <form action="{{ url_for('complete_task', task_id=task['id']) }}"
+                                  method="POST">
+
+                                <button type="submit" class="complete-btn">
+                                    ✓ Complete
+                                </button>
+                            </form>
+                        {% endif %}
+
+                        <form action="{{ url_for('delete_task', task_id=task['id']) }}"
+                              method="POST"
+                              onsubmit="return confirm('Delete this task?')">
+
+                            <button type="submit" class="delete-btn">
+                                Delete
+                            </button>
+                        </form>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-state">
+                <h2>📝</h2>
+                <h3>No tasks yet!</h3>
+                <p>Add your first task and start making progress.</p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+<footer>
+    © 2026 TaskFlow | Organize your work, achieve your goals.
+</footer>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
